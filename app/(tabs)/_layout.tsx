@@ -1,13 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
-import { 
-  Home, 
-  GraduationCap, 
-  Users, 
-  FileText, 
-  FolderOpen, 
-  User 
-} from 'lucide-react-native';
+import { Chrome as Home, GraduationCap, Users, FileText, FolderOpen, User } from 'lucide-react-native';
 
 export default function TabLayout() {
   return (
