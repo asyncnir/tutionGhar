@@ -11,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { Plus, Search, Users, Clock, Video, Settings, Calendar, CreditCard as Edit, Trash2, Play, BookOpen, GraduationCap } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 interface ClassItem {
   id: string;
@@ -25,6 +26,7 @@ interface ClassItem {
 }
 
 const Classes = () => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null);
@@ -164,16 +166,18 @@ const Classes = () => {
   };
 
   const handleStartLiveClass = (classItem: ClassItem) => {
-    Alert.alert(
-      'Start Live Class',
-      `Are you sure you want to start live class for ${classItem.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Start', onPress: () => {
-          Alert.alert('Success', 'Live class started successfully!\nStudents will be notified.');
-        }},
-      ]
-    );
+    // Navigate to live class screen with class details
+    router.push({
+      pathname: '/live-class',
+      params: {
+        classId: classItem.id,
+        className: classItem.name,
+        subject: classItem.subject,
+        grade: classItem.grade,
+        students: classItem.students.toString(),
+        time: classItem.time,
+      },
+    });
   };
 
   const handleDeleteClass = (classId: string) => {

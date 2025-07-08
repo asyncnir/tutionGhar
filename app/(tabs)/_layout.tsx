@@ -84,6 +84,12 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="live-class"
+        options={{
+          href: null, // Hide from tab bar
+        }}
+      />
     </Tabs>
   );
 }
