@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import JitsiMeet, { JitsiMeetView } from 'react-native-jitsi-meet';
 
 interface JitsiMeetProps {
@@ -70,55 +70,8 @@ const JitsiMeetComponent: React.FC<JitsiMeetProps> = ({
       JitsiMeet.addEventListener(event, handler);
     });
 
-    // Start the conference
-    if (Platform.OS === 'web') {
-      // For web platform, we'll use Jitsi Meet Web API
-      const domain = 'meet.jit.si';
-      const options = {
-        roomName: roomName,
-        width: '100%',
-        height: '100%',
-        parentNode: document.querySelector('#jitsi-container'),
-        userInfo: {
-          displayName,
-          email: email || '',
-        },
-        configOverrides: {
-          startWithAudioMuted: false,
-          startWithVideoMuted: false,
-          subject: `Live Class: ${roomName}`,
-        },
-        interfaceConfigOverrides: {
-          TOOLBAR_BUTTONS: [
-            'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen',
-            'fodeviceselection', 'hangup', 'profile', 'chat', 'recording',
-            'livestreaming', 'etherpad', 'sharedvideo', 'settings', 'raisehand',
-            'videoquality', 'filmstrip', 'invite', 'feedback', 'stats', 'shortcuts',
-            'tileview', 'videobackgroundblur', 'download', 'help', 'mute-everyone',
-          ],
-        },
-      };
-
-      // Load Jitsi Meet API script
-      const script = document.createElement('script');
-      script.src = 'https://meet.jit.si/external_api.js';
-      script.onload = () => {
-        // @ts-ignore
-        const api = new window.JitsiMeetExternalAPI(domain, options);
-        
-        api.addEventListener('videoConferenceJoined', () => {
-          onConferenceJoined?.();
-        });
-        
-        api.addEventListener('videoConferenceLeft', () => {
-          onConferenceTerminated?.();
-        });
-      };
-      document.head.appendChild(script);
-    } else {
-      // For mobile platforms
-      JitsiMeet.call('https://meet.jit.si', conferenceOptions);
-    }
+    // Start the conference for mobile platforms
+    JitsiMeet.call('https://meet.jit.si', conferenceOptions);
 
     // Cleanup function
     return () => {
@@ -126,19 +79,9 @@ const JitsiMeetComponent: React.FC<JitsiMeetProps> = ({
         JitsiMeet.removeEventListener(event, handler);
       });
       
-      if (Platform.OS !== 'web') {
-        JitsiMeet.endCall();
-      }
+      JitsiMeet.endCall();
     };
-  }, [roomName, displayName, email, avatar]);
-
-  if (Platform.OS === 'web') {
-    return (
-      <View style={styles.container}>
-        <div id="jitsi-container" style={{ width: '100%', height: '100%' }} />
-      </View>
-    );
-  }
+  }, [roomName, displayName, email, avatar, onConferenceJoined, onConferenceTerminated, onConferenceWillJoin]);
 
   return (
     <View style={styles.container}>
